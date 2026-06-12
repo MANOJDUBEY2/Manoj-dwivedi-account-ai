@@ -40,6 +40,9 @@ export default function App() {
   useEffect(() => {
     const initApp = async () => {
       try {
+        // Set the custom application title in the browser tab
+        document.title = "AccountaAI - Your Personal Coach";
+
         const profile = await dbService.getProfile();
         
         // Retrieve optional theme details

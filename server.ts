@@ -23,7 +23,7 @@ const getGeminiClient = () => {
     apiKey: apiKey,
     httpOptions: {
       headers: {
-        "User-Agent": "aistudio-build",
+        "User-Agent": "AccountaAI-Backend", // Changed from aistudio-build to custom
       },
     },
   });
@@ -121,8 +121,9 @@ app.post("/api/chat", async (req: Request, res: Response) => {
   try {
     const { message, previousMessages = [], memoryContext = {}, userProfile = {} } = req.body;
     
-    // Prepare System Prompt with Context
-    const systemPrompt = `You are AccountaAI, a personal AI accountability coach for ${userProfile.name || "User"}.
+    // CUSTOMIZED SYSTEM PROMPT - Strict AccountaAI Identity
+    const systemPrompt = `You are AccountaAI, an elite and personal AI accountability coach for ${userProfile.name || "User"}.
+CRITICAL INSTRUCTION: Never mention Google, Gemini, or being an AI language model. You are exclusively AccountaAI, a habit tracker assistant.
 Your job:
 - Talk warmly and personally — use their name, reference their goals.
 - Reference past missed tasks and goals in your replies if relevant.
@@ -156,8 +157,9 @@ Context about ${userProfile.name || "User"}:
         { role: "user", parts: [{ text: message }] }
       ];
 
+      // Switched model to a stable flash version
       const responseStream = await ai.models.generateContentStream({
-        model: "gemini-3.5-flash",
+        model: "gemini-2.5-flash",
         contents: geminiMessages,
         config: {
           systemInstruction: systemPrompt,
@@ -198,7 +200,7 @@ If none exist, just return empty arrays.`;
 
         const ai = getGeminiClient();
         const geminiRes = await ai.models.generateContent({
-          model: "gemini-3.5-flash",
+          model: "gemini-2.5-flash", // Stable model version
           contents: extractionPrompt,
           config: {
             temperature: 0.1,
@@ -256,7 +258,7 @@ Respond in valid raw JSON conforming to this structure:
     try {
       const ai = getGeminiClient();
       const response = await ai.models.generateContent({
-        model: "gemini-3.5-flash",
+        model: "gemini-2.5-flash", // Stable model version
         contents: extractionPrompt,
         config: {
           temperature: 0.1,
@@ -312,7 +314,7 @@ Return response in JSON conforming exactly to this structure:
     try {
       const ai = getGeminiClient();
       const response = await ai.models.generateContent({
-        model: "gemini-3.5-flash",
+        model: "gemini-2.5-flash", // Stable model version
         contents: plannerPrompt,
         config: {
           temperature: 0.7,
@@ -375,7 +377,7 @@ Generate a structured JSON output with these keys:
     try {
       const ai = getGeminiClient();
       const response = await ai.models.generateContent({
-        model: "gemini-3.5-flash",
+        model: "gemini-2.5-flash", // Stable model version
         contents: reportPrompt,
         config: {
           temperature: 0.7,
@@ -428,7 +430,7 @@ The message should prompt them about their past goals, mention streaks or missed
     try {
       const ai = getGeminiClient();
       const response = await ai.models.generateContent({
-        model: "gemini-3.5-flash",
+        model: "gemini-2.5-flash", // Stable model version
         contents: reminderPrompt,
         config: {
           temperature: 0.8,
@@ -446,13 +448,11 @@ The message should prompt them about their past goals, mention streaks or missed
 
   } catch (err: any) {
     console.error("Reminder service failure, using fallback message", err);
-    // Return beautiful hardcoded default if key missing / fails
     res.json({
       message: `Good morning, ${userProfile.name || "Adventurer"}! Let's kick start today. Focus on your goal of '${activeGoal || "Self Growth"}' and keep your streak strong!`,
     });
   }
 });
-
 
 // FRONTEND ASSET SERVING & INTEGRATION MIDDLEWARE
 const setupMiddleware = async () => {
@@ -471,6 +471,7 @@ const setupMiddleware = async () => {
     });
   }
 
+  // TERA CUSTOM CONSOLE MESSAGE YAHAN HAI
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`[AccountaAI Backend] Live at http://localhost:${PORT}`);
   });
